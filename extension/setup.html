@@ -8,7 +8,7 @@
   <p>Публичные идентификаторы хранятся в этом профиле. Не вводите секреты или токены. После сохранения вернитесь к записи и выберите облако.</p>
   <label for="dropbox">Dropbox · App key</label>
   <textarea id="dropbox" rows="1" spellcheck="false"></textarea>
-  <p>В <a href="https://www.dropbox.com/developers/apps" target="_blank" rel="noreferrer">Dropbox App Console</a> выберите App folder и files.content.write. Redirect URI</p>
+  <p>По умолчанию используется тестовое приложение Callnote Local. Для своего приложения в <a href="https://www.dropbox.com/developers/apps" target="_blank" rel="noreferrer">Dropbox App Console</a> выберите App folder и files.content.write. Redirect URI</p>
   <code id="dbRedirect"></code>
   <label for="onedrive">OneDrive · Application ID</label>
   <textarea id="onedrive" rows="1" spellcheck="false"></textarea>
@@ -32,5 +32,5 @@
     <li>Войдите в нужный профиль Chrome. При первой загрузке или выборе автоматического режима подтвердите доступ к Google Диску.</li>
   </ol>
 </main>
-<script src="setup.js"></script>
+<script type="module" src="setup.js"></script>
 </html>

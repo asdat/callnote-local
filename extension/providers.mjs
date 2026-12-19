@@ -5,8 +5,9 @@ const graph='https://graph.microsoft.com/v1.0/me/drive/special/approot:/'
 const dropbox='https://content.dropboxapi.com/2/files/upload_session/'
 const providers={
   onedrive:{authorize:microsoft+'authorize',token:microsoft+'token',scope:'https://graph.microsoft.com/Files.ReadWrite.AppFolder'},
-  dropbox:{authorize:'https://www.dropbox.com/oauth2/authorize',token:'https://api.dropboxapi.com/oauth2/token',scope:'files.content.write'}
+  dropbox:{clientId:'qhewat8pc2qhhze',authorize:'https://www.dropbox.com/oauth2/authorize',token:'https://api.dropboxapi.com/oauth2/token',scope:'files.content.write'}
 }
+export const publicClientId=provider=>localStorage.getItem('client:'+provider) ?? providers[provider]?.clientId ?? ''
 export const names={google:'Google Диск',onedrive:'OneDrive',dropbox:'Dropbox',icloud:'iCloud Drive'}
 const key=(provider,name)=>'transfer:'+provider+':'+name
 export const state=(provider,name)=>provider==='google'?saved(name):JSON.parse(localStorage.getItem(key(provider,name))||'{}')
@@ -21,7 +22,7 @@ const tokens=new Map()
 export async function connect(provider,interactive){
   if(provider==='google') return authorizeDrive(interactive)
   const config=providers[provider]
-  const client_id=localStorage.getItem('client:'+provider)
+  const client_id=publicClientId(provider)
   if(!config || !client_id) throw new DriveError('Откройте настройки облаков и укажите публичный ID для '+names[provider]+'.')
   const cached=tokens.get(provider)
   if(cached?.client_id===client_id && cached.until>Date.now()) return cached.token

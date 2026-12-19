@@ -39,11 +39,11 @@ Select **Облако** in the recorder. Changing providers resets future upload
 
 | Provider | Setup | Transfer |
 | --- | --- | --- |
-| Dropbox | Register an App Folder app with files.content.write and enter its public app key | Manual, after stop or during capture via sequential upload sessions |
+| Dropbox | Bundled development app for authorized testers, or your own App Folder app with files.content.write | Manual, after stop or during capture via sequential upload sessions |
 | Personal OneDrive | Register a Microsoft personal account SPA with delegated Files.ReadWrite.AppFolder and enter the public application ID | Manual or after stop. A click during capture queues the file until its length is known. |
 | iCloud Drive | No OAuth client needed | Download and open iCloud.com, then upload the saved file yourself. Alternatively pick an iCloud Drive directory in Finder for synced exports. |
 
-Dropbox and Microsoft registrations are not bundled. **Настройки облаков** displays the exact redirect URLs for both registrations. Use only public identifiers. OAuth uses authorization code with PKCE. The recorder keeps access tokens in memory and may ask you to sign in again after closing the window or when a token expires. Resume transfers with the same account. Real provider logins and end-to-end uploads are pending verification.
+The default Dropbox app key is public. Clear it and save to disable Dropbox, or replace it with your own key. Microsoft requires your own registration. **Настройки облаков** displays the exact redirect URLs for both registrations. Use only public identifiers. OAuth uses authorization code with PKCE. The recorder keeps access tokens in memory and may ask you to sign in again after closing the window or when a token expires. Resume transfers with the same account. Real provider logins and end-to-end uploads are pending verification.
 
 ## Verify your Drive connection
 

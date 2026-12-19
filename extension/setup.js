@@ -1,3 +1,5 @@
+import {publicClientId} from './providers.mjs'
+
 document.querySelector('#extensionId').textContent = chrome.runtime.id
 const link = document.querySelector('#manifest')
 const client = document.querySelector('#client')
@@ -14,7 +16,7 @@ client.oninput = () => {
 document.querySelector('#dbRedirect').textContent=chrome.identity.getRedirectURL('dropbox')
 document.querySelector('#msRedirect').textContent=chrome.identity.getRedirectURL('onedrive')
 const providers=['dropbox','onedrive']
-for(const id of providers) document.getElementById(id).value=localStorage.getItem('client:'+id)||''
+for(const id of providers) document.getElementById(id).value=publicClientId(id)
 document.querySelector('#saveCloud').onclick=()=>{
   const keys=providers.map(id=>document.getElementById(id).value.trim())
   const message=document.querySelector('#saved')
