@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Callnote Local</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<header>
+  <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+    <path d="M3 11v4m5-9v14m5-18v22m5-16v10m5-7v4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <strong>Callnote</strong>
+  <span id="status" role="status">Готово к записи</span>
+</header>
+<section>
+  <time>00:00:00</time>
+  <canvas width="720" height="130" aria-hidden="true"></canvas>
+</section>
+<div class="row"><span id="source">Вкладка</span><meter min="0" max="1" value="0" aria-label="Звук вкладки"></meter></div>
+<div class="row"><label for="mic">Микрофон</label><meter min="0" max="1" value="0" aria-label="Звук микрофона"></meter><input id="mic" type="checkbox" role="switch"></div>
+<fieldset disabled>
+  <div class="row"><label for="quality">Режим</label>
+    <select id="quality">
+      <option value="0">Только аудио</option>
+      <option value="720">Видео + звук · 720p</option>
+      <option value="1080">Видео + звук · 1080p</option>
+    </select>
+  </div>
+  <div class="row"><span>Автосохранение</span><button id="local">Выбрать папку</button><button id="localReset" hidden aria-label="Отключить автосохранение">×</button></div>
+  <div class="row"><span>Копия в облако</span><button id="cloud">Подключить папку</button><button id="cloudReset" hidden aria-label="Отключить облачную копию">×</button></div>
+</fieldset>
+<p id="hint"></p>
+<p id="info">Получите согласие участников до записи. Микрофон управляется отдельно от кнопки в звонке.</p>
+<button id="record" disabled>Начать запись</button>
+<p id="result" role="status"></p>
+<p id="error" role="alert"></p>
+<details>
+  <summary>Копии в Chrome <span id="count"></span></summary>
+  <p>Копии хранятся в профиле Chrome до удаления. Удаление здесь не затрагивает файлы в выбранных папках. Скачайте важные записи перед удалением расширения.</p>
+  <div id="files"></div>
+</details>
+</main>
+<script src="recorder.js" type="module"></script>
+</html>

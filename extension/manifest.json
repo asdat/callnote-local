@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Callnote Local",
+  "description": "Видео и звук вкладки с микрофоном. Сохранение в выбранные папки.",
+  "version": "0.2.0",
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab", "tabCapture"],
+  "action": {"default_title": "Callnote · Запись звонка"},
+  "background": {"service_worker": "worker.js"},
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; connect-src 'none'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
+  }
+}
