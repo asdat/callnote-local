@@ -1,3 +1,5 @@
+import {driveMode,busy,attachFile,liveDrive,endDrive} from './drive-ui.js'
+import {forget} from './drive.mjs'
 import {setup,authorize,saveCopies} from './folders.js'
 const $ = selector => document.querySelector(selector)
 const record = $('#record'), mic = $('#mic'), error = $('#error')
@@ -37,13 +39,13 @@ chrome.tabs.onUpdated.addListener((id, change) => {
   if (id === target && session && change.status === 'loading') stop('Страница меняется. Проверьте вкладку перед новой записью.')
 })
 window.onbeforeunload = event => {
-  if (session) {
+  if (session || busy()) {
     event.preventDefault()
     event.returnValue = true
   }
 }
 
-async function library() {
+async function library(last) {
   const files = []
   for await (const [name, handle] of root.entries()) {
     if (name.endsWith('.webm') && name !== session?.name) files.push(await handle.getFile())
@@ -66,17 +68,21 @@ async function library() {
     player.preload = 'none'
     player.src = link.href
     const remove = document.createElement('button')
+    remove.className = 'remove'
     remove.textContent = 'Удалить'
     remove.onclick = async () => {
+      if (busy(file.name)) return
       if (!confirm('Удалить копию из Chrome? Скачанный файл останется.')) return
       try {
         player.pause()
         await root.removeEntry(file.name)
+        forget(file.name)
         await library()
       } catch { error.textContent = 'Не удалось удалить запись.' }
     }
     row.append(title, link, remove, player)
     $('#files').append(row)
+    attachFile(row,file,last?.name === file.name ? last.note : '')
   }
 }
 
@@ -128,14 +134,19 @@ function disk(s) {
     worker.onmessage = ({data}) => {
       if (data === 'ready') resolve()
       else if (data === 'closed') s.closed()
-      else fail()
+      else if (typeof data === 'number') s.drive.size = data
+      else if (data instanceof ArrayBuffer || data === 'read-error') {
+        if (data === 'read-error') s.pending.reject(Error('Read failed'))
+        else s.pending.resolve(data)
+        s.pending = null
+      } else fail()
     }
     worker.postMessage(s.name)
   })
 }
 
 async function start() {
-  const s = session = {inputs:[], streams:[], writes:Promise.resolve()}
+  const s = session = {mode:driveMode(), inputs:[], streams:[], writes:Promise.resolve()}
   record.disabled = true
   mic.disabled = true
   $('fieldset').disabled = true
@@ -197,6 +208,7 @@ async function start() {
     recorder.onstop = () => finish(s)
     recorder.start(2000)
     s.start = Date.now()
+    liveDrive(s)
     s.timer = setInterval(() => update(s),60)
     document.body.classList.add('live')
     $('#status').textContent = 'Идёт запись'
@@ -234,19 +246,22 @@ async function finish(s) {
   for (const stream of s.streams) stream.getTracks().forEach(track => track.stop())
   s.ctx?.close()
   if (s.badge) chrome.action.setBadgeText({tabId:s.badge,text:''})
+  s.closing = new Promise(resolve => { s.release = resolve })
   await s.writes
   if (s.worker && !s.failed) await new Promise(resolve => {
     s.closed = resolve
     s.worker.postMessage(null)
   })
   s.worker?.terminate()
+  let file
   if (s.start && !s.failed) {
     try {
-      const file = await (await root.getFileHandle(s.name)).getFile()
+      file = await (await root.getFileHandle(s.name)).getFile()
       if (!file.size) throw Error('Empty recording')
-      $('#result').textContent = await saveCopies(file)
     } catch { error.textContent = 'Не удалось прочитать запись. Проверьте копию в Chrome.' }
   }
+  endDrive(s,file?.size ? file : null)
+  if (file?.size) $('#result').textContent = await saveCopies(file)
   $('fieldset').disabled = false
   session = null
   document.body.classList.remove('live')
@@ -254,7 +269,7 @@ async function finish(s) {
   history.fill(0)
   draw()
   try {
-    await library()
+    await library(s.drive)
     if (s.start) $('details').open = true
   } catch { error.textContent = 'Не удалось открыть список записей.' }
   $('#status').textContent = s.start && !s.failed ? 'Запись завершена' : 'Готово к записи'

@@ -1,5 +1,5 @@
 const keys = ['local','cloud']
-const labels = {local:'Основная папка',cloud:'Облачная папка'}
+const labels = {local:'Основная папка',cloud:'Вторая папка'}
 const folders = {}
 const access = {mode:'readwrite'}
 const element = id => document.getElementById(id)
@@ -23,8 +23,8 @@ function render() {
   }
   element('hint').textContent = [
     folders.local ? '' : 'Для автосохранения выберите ~/Movies/Callnote.',
-    folders.cloud ? 'Синхронизацией управляет приложение облачного диска.' :
-      'Для облачной копии выберите папку Google Drive, OneDrive, Dropbox или iCloud Drive в Finder.'
+    folders.cloud ? 'Экспорт в папки работает независимо от Google Диска.' :
+      ''
   ].join(' ').trim()
 }
 
@@ -98,5 +98,5 @@ export async function saveCopies(file) {
       messages.push(label+' — ошибка. Скачайте копию из Chrome.')
     }
   }
-  return messages.join('\n') || 'Сохранено только в Chrome.'
+  return messages.join('\n') || 'Локальная копия сохранена в Chrome.'
 }

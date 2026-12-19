@@ -31,6 +31,13 @@ const id = require('node:crypto').createHash('sha256').update(ext).digest('hex')
    await p.waitForFunction(()=>document.querySelector('#cloud').textContent==='cloud')
    await p.reload()
    await p.waitForFunction(()=>document.querySelector('#cloud').textContent==='cloud')
+   const setup = await context.newPage()
+   await setup.goto('chrome-extension://'+id+'/setup.html')
+   await setup.fill('#client','123-test.apps.googleusercontent.com')
+   const [config] = await Promise.all([setup.waitForEvent('download'),setup.click('#manifest')])
+   const configured = JSON.parse(require('node:fs').readFileSync(await config.path()))
+   assert.deepEqual(configured.oauth2.scopes,['https://www.googleapis.com/auth/drive.file'])
+   await setup.close()
    await p.check('#mic')
    await p.click('#record')
    await p.waitForSelector('.live')
@@ -40,13 +47,13 @@ const id = require('node:crypto').createHash('sha256').update(ext).digest('hex')
    await p.uncheck('#mic');await p.waitForTimeout(1400)
    await p.click('#record')
    await p.waitForSelector('audio')
-   const [download]=await Promise.all([p.waitForEvent('download'),p.click('a')])
+   const [download]=await Promise.all([p.waitForEvent('download'),p.click('a[download]')])
    await download.saveAs('output/playwright/test.webm')
    await p.reload()
    await p.click('summary')
    assert.equal(await p.locator('audio').count(),1)
    p.on('dialog',d=>d.accept())
-   await p.click('.file button')
+   await p.click('.file .remove')
    await p.waitForSelector('audio',{state:'detached'})
    assert.equal(await p.isChecked('#mic'),false)
    await tab.setViewportSize({width:1600,height:900})
@@ -61,7 +68,7 @@ const id = require('node:crypto').createHash('sha256').update(ext).digest('hex')
      console.log(await p.innerText('#result'))
      const info = await p.evaluate(async()=>{
        const root = await navigator.storage.getDirectory()
-       const name = document.querySelector('a').download
+       const name = document.querySelector('a[download]').download
        const sizes = []
        for (const dir of [root,await root.getDirectoryHandle('local'),await root.getDirectoryHandle('cloud')]) {
          sizes.push((await (await dir.getFileHandle(name)).getFile()).size)
@@ -69,16 +76,86 @@ const id = require('node:crypto').createHash('sha256').update(ext).digest('hex')
        return sizes
      })
      assert(info[0]>1000 && new Set(info).size===1)
-     const [d]=await Promise.all([p.waitForEvent('download'),p.click('a')])
+     const [d]=await Promise.all([p.waitForEvent('download'),p.click('a[download]')])
      const file='output/playwright/'+height+'.webm'
      await d.saveAs(file)
      const streams=JSON.parse(require('node:child_process').execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_name,width,height','-of','json',file])).streams
      console.log(streams)
      assert(streams.some(s=>s.codec_name==='vp8' && s.height===height && s.width===height*16/9))
      assert(streams.some(s=>s.codec_name==='opus'))
-     await p.click('.file button')
+     await p.click('.file .remove')
      await p.waitForSelector('video',{state:'detached'})
    }
+   // Simulate only authorization and the Drive HTTP service. Use the actual
+   // capture, disk worker, fetch, CSP and persisted upload state.
+   assert.equal(await p.inputValue('#driveMode'),'manual')
+   await p.evaluate(()=>{
+     const manifest = chrome.runtime.getManifest()
+     chrome.runtime.getManifest = () => ({...manifest,oauth2:{client_id:'test'}})
+     chrome.identity.getAuthToken = async () => ({token:'test-only'})
+   })
+   let chunks=[], total=0, sessions=0, lost=false, probes=0
+   await p.route('https://www.googleapis.com/**',async route=>{
+     const req=route.request()
+     const base='https://www.googleapis.com/upload/drive/v3/files?upload_id=test'
+     if(req.method()==='POST'){
+       sessions++
+       return route.fulfill({status:200,headers:{Location:base}})
+     }
+     const header=req.headers()['content-range']
+     if(header.startsWith('bytes */')) probes++
+     else {
+       const [,start,end,length]=header.match(/^bytes (\d+)-(\d+)\/(\d+|\*)$/)
+       const body=req.postDataBuffer()
+       assert.equal(Number(start),total)
+       assert.equal(body.length,Number(end)+1-total)
+       chunks.push(body)
+       total+=body.length
+       if(total===Number(length)) return route.fulfill({status:200,json:{id:'verified'}})
+       assert.equal(total%262144,0)
+       if(!lost){ lost=true; return route.abort() }
+     }
+     return route.fulfill({status:308,headers:{Range:'bytes=0-'+(total-1)}})
+   })
+   await tab.evaluate(()=>{
+     document.body.innerHTML='<canvas width="1280" height="720"></canvas>'
+     const c=document.querySelector('canvas').getContext('2d')
+     setInterval(()=>{for(let i=0;i<500;i++){
+       c.fillStyle='hsl('+Math.random()*360+' 98% 50%)'
+       c.fillRect(Math.random()*1280,Math.random()*720,50,50)
+     }},35)
+   })
+   await p.selectOption('#quality','720')
+   for(const test of ['manual','after','live','midcall']){
+     chunks=[]; total=0; sessions=0
+     await p.selectOption('#driveMode',test==='midcall'?'manual':test)
+     await p.click('#record')
+     await p.waitForSelector('.live')
+     await p.waitForTimeout(2600)
+     if(test!=='live') assert.equal(sessions,0)
+     if(test==='midcall') await p.click('#driveLive button')
+     if(test==='live'||test==='midcall'){
+       await p.waitForFunction(()=>document.querySelector('#driveLive span').textContent.includes('Передано') && !document.querySelector('#driveLive span').textContent.includes('Передано 0.0 '),null,{timeout:15000})
+       assert(total>0)
+       await p.click('#driveLive button')
+       await p.waitForFunction(()=>document.querySelector('#driveLive button').textContent==='Продолжить')
+       await p.click('#driveLive button')
+     }
+     await p.click('#record')
+     await p.waitForSelector('video')
+     if(test==='manual'){
+       assert.equal(sessions,0)
+       await p.click('.file .transfer button')
+     }
+     await p.waitForSelector('.file .transfer a',{timeout:10000})
+     assert.equal(sessions,1)
+     const [d]=await Promise.all([p.waitForEvent('download'),p.click('a[download]')])
+     assert(Buffer.concat(chunks).equals(require('fs').readFileSync(await d.path())))
+     console.log(test,total,'bytes verified')
+     await p.click('.file .remove')
+     await p.waitForSelector('video',{state:'detached'})
+   }
+   assert(probes>=3)
    await p.selectOption('#quality','0')
    await p.click('#record')
    await p.waitForSelector('.live')

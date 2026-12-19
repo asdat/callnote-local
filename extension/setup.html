@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Callnote · Google Диск</title>
+<link rel="stylesheet" href="style.css">
+<main class="setup">
+  <strong>Подключение Google Диска</strong>
+  <p>Запись на компьютере работает и без Google. Для прямой передачи нужен собственный OAuth-клиент. Это разовая настройка для вашей установки Chrome.</p>
+  <ol>
+    <li>В <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noreferrer">Google Cloud</a> выберите проект и включите Google Drive API.</li>
+    <li>Настройте Google Auth Platform. Укажите доступ drive.file. Если проект в режиме тестирования, добавьте свой аккаунт в тестовые пользователи.</li>
+    <li>Создайте <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noreferrer">OAuth-клиент</a> типа Chrome Extension. Скопируйте этот ID расширения в поле Item ID.
+      <code id="extensionId"></code>
+    </li>
+    <li>Вставьте публичный Client ID. Пароли, секреты и токены не нужны.
+      <textarea id="client" rows="3" aria-label="Client ID" placeholder="…apps.googleusercontent.com" spellcheck="false"></textarea>
+      <a id="manifest" download="manifest.json" hidden>Скачать manifest.json</a>
+    </li>
+    <li>Завершите запись и загрузки. Замените manifest.json в папке установленного расширения скачанным файлом. На странице chrome://extensions нажмите «Обновить» на карточке Callnote Local.</li>
+    <li>Войдите в нужный профиль Chrome. При первой загрузке или выборе автоматического режима подтвердите доступ к Google Диску.</li>
+  </ol>
+</main>
+<script src="setup.js"></script>
+</html>

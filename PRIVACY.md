@@ -1,6 +1,9 @@
 # Privacy and permissions
 
-Callnote Local has no backend, telemetry, external scripts or direct network uploads. The extension content security policy blocks network connections. No cloud API keys or OAuth tokens are needed.
+Callnote Local has no backend, telemetry or external scripts. Direct Google Drive upload is optional. The default manual mode sends no recordings to Google unless you click upload. Independently configured synced directories may still sync.
+
+- **Google Drive** uses Chrome Identity and the drive.file scope for files created or opened with the app. Chrome manages OAuth tokens. The extension sends the recording name, MIME type and media directly to the Google Drive upload endpoint over HTTPS. Automatic modes apply to future recordings until changed. Returning to manual mode does not cancel an active transfer. Pause it separately.
+- **Resume information** includes the selected mode and a sensitive resumable upload URL in the local browser profile. A successful response replaces the URL with a Drive file ID. Deleting the profile copy clears its transfer record. No additional encryption is applied. Delete cloud files separately in Drive. Revoke authorization in Google Account settings.
 
 - **activeTab** lets the recorder show the selected site's host after a toolbar action. The extension does not store a browsing history or include the site in filenames.
 - **tabCapture** captures audio and optionally video from the tab chosen by the user. Tab audio is also routed back to the speakers. The recorder does not capture the desktop, other tabs or the camera directly. Any video already displayed by the call is part of the captured tab.

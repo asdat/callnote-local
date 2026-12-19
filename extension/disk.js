@@ -11,11 +11,18 @@ onmessage = async ({data}) => {
     } else if (data === null) {
       handle.close()
       postMessage('closed')
+    } else if (data.start !== undefined) {
+      const bytes = new ArrayBuffer(data.end-data.start)
+      try {
+        if (handle.read(bytes,{at:data.start}) !== bytes.byteLength) throw Error()
+        postMessage(bytes,[bytes])
+      } catch { postMessage('read-error') }
     } else {
       const written = handle.write(data, {at:offset})
       if (written !== data.byteLength) throw Error('Short write')
       offset += written
       handle.flush()
+      postMessage(offset)
     }
   } catch {
     try { handle?.close() } catch {}

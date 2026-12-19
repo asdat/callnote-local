@@ -43,3 +43,14 @@ video{width:100%;max-height:210px;background:black}
 section{padding:16px 0 12px}
 .row{min-height:43px}
 @media(max-height:700px){main{padding:16px 22px}canvas{height:36px}time{font-size:38px}section{padding:9px 0}.row{min-height:38px}}
+.transfer:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;margin:8px 0 15px}
+.transfer button{color:var(--accent);border:1px solid #554441;border-radius:10px;padding:8px 12px;font-size:14px}
+.transfer span,#driveHint{font-size:13px;color:#ccc;overflow-wrap:anywhere;line-height:1.45}
+#driveHint{margin:2px 0 6px}
+#driveLive button:only-of-type{margin:auto}
+.transfer span:empty,.live #hint,.live #info{display:none}
+.setup{max-width:620px;line-height:1.55}
+.setup li{margin-bottom:20px}
+.setup code,.setup textarea{display:block;color:white;background:#2c2d31;margin:10px 0;padding:12px;border:0;border-radius:8px;overflow-wrap:anywhere;width:100%;box-sizing:border-box}
+#setup{font-size:13px}
+#setup:not([hidden]){display:inline-block;margin:2px 0 12px}
