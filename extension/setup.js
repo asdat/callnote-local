@@ -1,4 +1,4 @@
-import {publicClientId} from './providers.mjs'
+import {publicClientId,defaultClientId} from './providers.mjs'
 
 document.querySelector('#extensionId').textContent = chrome.runtime.id
 const link = document.querySelector('#manifest')
@@ -16,7 +16,14 @@ client.oninput = () => {
 document.querySelector('#dbRedirect').textContent=chrome.identity.getRedirectURL('dropbox')
 document.querySelector('#msRedirect').textContent=chrome.identity.getRedirectURL('onedrive')
 const providers=['dropbox','onedrive']
-for(const id of providers) document.getElementById(id).value=publicClientId(id)
+for(const id of providers){
+  const field=document.getElementById(id)
+  field.value=publicClientId(id)
+  document.getElementById('reset-'+id).onclick=()=>{
+    field.value=defaultClientId(id)
+    document.querySelector('#saved').textContent='Чтобы применить изменения, нажмите «Сохранить».'
+  }
+}
 document.querySelector('#saveCloud').onclick=()=>{
   const keys=providers.map(id=>document.getElementById(id).value.trim())
   const message=document.querySelector('#saved')

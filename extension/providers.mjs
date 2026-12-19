@@ -4,10 +4,11 @@ const microsoft='https://login.microsoftonline.com/consumers/oauth2/v2.0/'
 const graph='https://graph.microsoft.com/v1.0/me/drive/special/approot:/'
 const dropbox='https://content.dropboxapi.com/2/files/upload_session/'
 const providers={
-  onedrive:{authorize:microsoft+'authorize',token:microsoft+'token',scope:'https://graph.microsoft.com/Files.ReadWrite.AppFolder'},
+  onedrive:{clientId:'f2976305-7107-4d9a-ab97-5db16b7a8d1b',authorize:microsoft+'authorize',token:microsoft+'token',scope:'https://graph.microsoft.com/Files.ReadWrite.AppFolder'},
   dropbox:{clientId:'qhewat8pc2qhhze',authorize:'https://www.dropbox.com/oauth2/authorize',token:'https://api.dropboxapi.com/oauth2/token',scope:'files.content.write'}
 }
-export const publicClientId=provider=>localStorage.getItem('client:'+provider) ?? providers[provider]?.clientId ?? ''
+export const defaultClientId=provider=>providers[provider]?.clientId ?? ''
+export const publicClientId=provider=>localStorage.getItem('client:'+provider) ?? defaultClientId(provider)
 export const names={google:'Google Диск',onedrive:'OneDrive',dropbox:'Dropbox',icloud:'iCloud Drive'}
 const key=(provider,name)=>'transfer:'+provider+':'+name
 export const state=(provider,name)=>provider==='google'?saved(name):JSON.parse(localStorage.getItem(key(provider,name))||'{}')
