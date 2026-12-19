@@ -83,7 +83,7 @@ export async function upload(source, interactive, report, signal) {
     if (range && (data.size ?? data.byteLength) !== range.end-offset) throw new DriveError('Ошибка чтения записи.')
     try {
       if (!uri) {
-        const init = await send(endpoint+'?uploadType=resumable&fields=id','POST',{
+        const init = await send(endpoint+'?uploadType=resumable&fields=id,size,sha256Checksum','POST',{
           'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':mime
         },JSON.stringify({name,mimeType:mime}))
         if (!init.ok) throw httpError(init.status)
@@ -95,7 +95,9 @@ export async function upload(source, interactive, report, signal) {
         'Content-Type':mime,'Content-Range':probe ? 'bytes */'+(complete ? size : '*') : range.header
       },data)
       if (response.status === 200 || response.status === 201) {
-        const {id} = await response.json()
+        const {id,size:storedSize,sha256Checksum} = await response.json()
+        source.checksum = sha256Checksum
+        if (storedSize !== undefined && Number(storedSize) !== size) throw new DriveError('Размер файла на Диске отличается.')
         if (!complete || !/^[\w-]+$/.test(id || '')) throw new DriveError('Проверьте файл на Google Диске.')
         remember(name,{id})
         return id

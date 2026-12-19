@@ -20,5 +20,7 @@
   },
   "host_permissions": [
     "https://www.googleapis.com/*"
-  ]
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvoUsHVHLF681lw4PJbqOmpKBzA4EVlkNwIg0OO5K/kjuKBkMn8IGCpS1ban+hHomIS3x28/qwFVYJgfPxbPdV6kIiIYVY2Thqwmzg6Xo/TqGk0ADrIRXg8uEqVRqDXTkdsLyiztb1dIqeEZQAp3X3D4T22265KdvLNmrvjjgSD6+6wzSi6xjX6HlZn8s5dlpu72WSGwAPGUALtP9AHymm8KVkjbgbCuDKZtIk/q8N2SrLpZ+BDQsv2NVsv7hBD2Oewzr8HTIAyhhiHabRL3sNHvAjccY1kkLWoImnVLH+Rndezl0S9kexTdGq2iStJ5Z6GImOt90IfuNTWVpqhGsAwIDAQAB",
+  "options_page": "check.html"
 }

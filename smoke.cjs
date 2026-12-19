@@ -3,7 +3,7 @@ const path = require('node:path')
 const assert = require('node:assert/strict')
 require('node:fs').mkdirSync('output/playwright',{recursive:true})
 const ext = path.resolve('extension')
-const id = require('node:crypto').createHash('sha256').update(ext).digest('hex').slice(0,32).replace(/./g,c=>String.fromCharCode(97+parseInt(c,16)))
+const id = require('node:crypto').createHash('sha256').update(Buffer.from(require('./extension/manifest.json').key,'base64')).digest('hex').slice(0,32).replace(/./g,c=>String.fromCharCode(97+parseInt(c,16)))
 ;(async()=>{
  const context = await chromium.launchPersistentContext('', {
    ignoreDefaultArgs:['--mute-audio'],channel:'chromium',headless:true,executablePath:process.env.CHROME,

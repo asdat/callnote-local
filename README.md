@@ -6,6 +6,10 @@ Record a Chrome tab with audio and an optional microphone. Choose audio only, 72
 
 The interface is currently in Russian. Extract the release ZIP before installing. If you cloned the repository, use the `extension` subdirectory instead.
 
+## Upgrade from 0.2.0
+
+Back up any recordings from the previous Chrome library first. Starting with 0.3.0 the manifest pins the extension ID to `aljbagolkafmfgipjdidlpmmmadggmla` for OAuth. Chrome may treat this as a separate installation. Keep your previous extension directory until you have exported important files. Previous permissions and folder choices may need to be granted again.
+
 ## Install and record
 
 1. Keep the unpacked directory in a permanent location. Open `chrome://extensions` in desktop Chrome 116+, enable Developer mode, select **Load unpacked** and choose the directory containing manifest.json. Pin the extension. To update in place, use Reload on the extension card after stopping all recordings.
@@ -20,7 +24,7 @@ The interface is currently in Russian. Extract the release ZIP before installing
 
 This feature is optional and separate from directory exports. There is no bundled OAuth client. Local recording works without setup.
 
-1. Load the extension from a permanent directory and copy its ID from `chrome://extensions`. Unpacked IDs can change when moved.
+1. Load the extension from a permanent directory and copy its ID from `chrome://extensions`. The included public key keeps the unpacked ID stable.
 2. In your own [Google Cloud project](https://console.cloud.google.com/), enable the [Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com). Configure Google Auth Platform branding, audience and the `drive.file` scope. If testing externally, add your account as a test user.
 3. [Create a Chrome Extension OAuth client](https://console.cloud.google.com/auth/clients) for that exact extension ID. Use only its public client ID. Never supply a client secret or access token.
 4. Click **Настроить Google Диск** in the recorder and enter the public client ID to download a configured manifest. Replace manifest.json in the loaded directory. Alternatively, from the repository run `node configure-drive.mjs YOUR_CLIENT_ID.apps.googleusercontent.com`. This updates the manifest in `extension/`. For a separate unpacked ZIP installation, copy the updated manifest to the directory you actually loaded. Reload the extension in Chrome and sign in to the intended Chrome profile.
@@ -28,6 +32,10 @@ This feature is optional and separate from directory exports. There is no bundle
 Choose **Google Диск**. **Вручную** is the default. Click **Загрузить на Google Диск** during recording to include everything since the start or click the button under a saved recording. **После остановки** uploads new files after capture finishes. **Во время записи** starts sending as soon as enough data is buffered. Automatic modes require authorization when selected and persist until changed. Clicking the live button overrides the timing for just that recording.
 
 The destination is the root of My Drive. Each transfer sends one WebM in requests up to 8 MiB. Live requests use multiples of 256 KiB and hold back a tail until Stop. Short recordings may only transfer at Stop. Use **Пауза** to suspend further transfers. Sent data cannot be recalled. Keep the recorder window open until the Drive link appears. A failed transfer leaves the local copy intact. After reopening, use **Продолжить** under the recording to check the server offset and resume. If the session expired, check My Drive before starting over. Removing the local copy also removes the resume information.
+
+## Verify your Drive connection
+
+Open Callnote Local’s extension options from `chrome://extensions`. **Загрузить тестовое видео** creates a short synthetic WebM without capturing the microphone, camera, desktop or browser tabs. The test uploads one file to My Drive and compares its SHA-256 checksum with the checksum returned by Google if available. The file stays in Drive until you delete it.
 
 ## Media and storage
 
