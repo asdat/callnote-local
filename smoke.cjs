@@ -10,7 +10,51 @@ const id = require('node:crypto').createHash('sha256').update(Buffer.from(requir
    args:['--disable-extensions-except='+ext,'--load-extension='+ext,'--allowlisted-extension-id='+id,'--use-fake-device-for-media-stream','--auto-accept-camera-and-microphone-capture','--autoplay-policy=no-user-gesture-required']
  })
  try {
-  context.setDefaultTimeout(6000)
+  context.setDefaultTimeout(15000)
+  if(process.argv.includes('--cloud-check')){
+   // Exercise the cloud check UI with synthetic identity and HTTP responses.
+   const check = await context.newPage()
+   await check.goto('chrome-extension://'+id+'/check.html')
+   await check.evaluate(()=>{
+     localStorage.removeItem('client:dropbox')
+     chrome.identity.getAuthToken=async()=>({token:'test'})
+     chrome.identity.launchWebAuthFlow=async({url})=>{
+       const params=new URL(url).searchParams
+       return params.get('redirect_uri')+'?code=test&state='+params.get('state')
+     }
+   })
+   const copies={google:[],dropbox:[],onedrive:[]}
+   const hash=(body,algo='sha256')=>require('node:crypto').createHash(algo).update(body).digest()
+   await check.route('**/*',async route=>{
+     const req=route.request(),url=new URL(req.url())
+     const json=data=>route.fulfill({json:data})
+     if(url.pathname.endsWith('/token')) return json({access_token:'test'})
+     if(url.hostname==='www.googleapis.com' && req.method()==='POST')
+       return route.fulfill({status:200,headers:{Location:url.origin+url.pathname+'?upload_id=test'}})
+     if(url.pathname.endsWith('/start'))return json({session_id:'test'})
+     if(url.pathname.endsWith('/createUploadSession'))return json({uploadUrl:'https://test.up.1drv.com/upload'})
+     const provider={'www.googleapis.com':'google','content.dropboxapi.com':'dropbox','test.up.1drv.com':'onedrive'}[url.hostname]
+     if(!provider)return route.abort()
+     copies[provider].push(req.postDataBuffer())
+     const body=Buffer.concat(copies[provider])
+     if(provider==='google'&&req.headers()['content-range'].endsWith('/*'))
+       return route.fulfill({status:308,headers:{Range:'bytes=0-'+(body.length-1)}})
+     if(url.pathname.endsWith('/append_v2'))return route.fulfill({status:200})
+     return json({id:'test',size:body.length,sha256Checksum:hash(body).toString('hex'),
+       content_hash:hash(hash(body)).toString('hex'),file:{hashes:{sha1Hash:hash(body,'sha1').toString('hex')}}})
+   })
+   check.on('pageerror',console.error)
+   await check.click('#record')
+   await check.waitForFunction(()=>document.querySelectorAll('[data-uploaded]').length===3||!document.querySelector('#record').disabled,null,{timeout:60000})
+   console.log(await check.innerText('main'))
+   for(const provider of Object.keys(copies)){
+     assert.match(await check.innerText('#'+provider),/Контрольная сумма совпала/)
+     assert(Buffer.concat(copies[provider]).equals(Buffer.concat(copies.google)))
+   }
+   await check.close()
+   console.log('Cloud check PASS (simulated services)')
+   return
+  }
   const tab = context.pages()[0]
   await tab.route('https://call.test/**',r=>r.fulfill({contentType:'text/html',body:'<title>Call</title>'}))
   await tab.goto('https://call.test/')

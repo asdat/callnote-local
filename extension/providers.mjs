@@ -146,6 +146,7 @@ export async function transfer(provider,source,interactive,report,signal){
       }
       if(file){
         if(!file.id || Number(file.size)!==size) throw new DriveError('Не удалось подтвердить размер файла.')
+        source.checksum=ms ? file.file?.hashes?.sha1Hash : file.content_hash
         localStorage.setItem(key(provider,name),JSON.stringify({id:file.id}))
         return file.id
       }

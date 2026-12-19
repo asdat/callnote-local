@@ -1,8 +1,10 @@
-import {upload,authorizeDrive,forget,DriveError} from './drive.mjs'
+import {DriveError} from './drive.mjs'
 
-const button = document.querySelector('button')
+import {transfer,clearTransfers,connect} from './providers.mjs'
+
+const buttons = document.querySelectorAll('button')
 const result = document.querySelector('#result')
-const link = document.querySelector('a')
+const link = document.querySelector('#open')
 
 async function sample() {
   const canvas = document.createElement('canvas')
@@ -28,7 +30,7 @@ async function sample() {
       ctx.fillRect(0,200,960,140)
       ctx.fillStyle = '#ff7865'
       ctx.font = 'bold 52px system-ui'
-      ctx.fillText('Callnote Local  /  Drive test',100,290)
+      ctx.fillText('Callnote Local  /  Cloud test',100,290)
       await new Promise(resolve=>setTimeout(resolve,35))
     }
     recorder.stop()
@@ -37,30 +39,71 @@ async function sample() {
   } finally {stream.getTracks().forEach(track=>track.stop())}
 }
 
-button.onclick = async () => {
-  button.disabled = true
-  link.hidden = true
-  const name = 'Callnote-video-test-'+Date.now()+'.webm'
+const digest = async (data,algorithm='SHA-256') => new Uint8Array(await crypto.subtle.digest(algorithm,data))
+async function checksum(provider,file) {
+  let hash
+  if (provider==='dropbox') {
+    const block=4*1024*1024
+    const hashes=new Uint8Array(Math.ceil(file.size/block)*32)
+    for(let i=0;i<file.size;i+=block)
+      hashes.set(await digest(await file.slice(i,i+block).arrayBuffer()),i/block*32)
+    hash=await digest(hashes)
+  } else {
+    hash=await digest(await file.arrayBuffer(),provider==='onedrive'?'SHA-1':'SHA-256')
+  }
+  return Array.from(hash,n=>n.toString(16).padStart(2,'0')).join('')
+}
+
+async function verify(provider,file,name,item) {
+  const status=document.getElementById(provider)
+  if(provider==='google') link.hidden=true
   try {
-    result.textContent = 'Подключение…'
-    await authorizeDrive(true)
-    result.textContent = 'Создаём тестовое видео…'
-    const file = await sample()
-    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()))
-    const checksum = Array.from(hash,n=>n.toString(16).padStart(2,'0')).join('')
-    const source = {name,size:file.size,complete:file.size<=262144,read:(a,b)=>file.slice(a,b)}
-    const id = await upload(source,false,(offset,size,phase)=>{
-      result.textContent = phase==='retry'?'Повторная попытка…':'Передано '+offset+' из '+size+' байт'
-      if (phase==='buffer') source.complete = true
+    status.textContent='Подключение…'
+    await connect(provider,true)
+    const source={name,size:file.size,complete:false,read:(a,b)=>file.slice(a,b)}
+    const id=await transfer(provider,source,false,(offset,size,phase)=>{
+      status.textContent=phase==='retry'?'Повторная попытка…':'Передано '+offset+' из '+size+' байт'
+      if(phase==='buffer'||phase==='queued') source.complete=true
     },new AbortController().signal)
-    link.href = 'https://drive.google.com/open?id='+id
-    link.hidden = false
-    result.textContent = name+' · '+file.size+' байт. '+(source.checksum === checksum ?
-      'Контрольная сумма SHA-256 совпала.' : source.checksum ? 'Контрольная сумма не совпала.' : 'Google не вернул контрольную сумму.')
-  } catch (e) {
-    result.textContent = e instanceof DriveError ? e.message : 'Не удалось завершить проверку.'
-  } finally {
-    forget(name)
-    button.disabled = false
+    if(provider==='google') {
+      link.href='https://drive.google.com/open?id='+id
+      link.hidden=false
+    }
+    item.dataset.uploaded='true'
+    item.textContent='Загружено'
+    if(!source.checksum) {
+      status.textContent='Файл загружен. Сервис не вернул контрольную сумму для сравнения.'
+      return
+    }
+    const expected=await checksum(provider,file)
+    status.textContent=source.checksum.toLowerCase()===expected ?
+      'Файл загружен. Контрольная сумма совпала.' : 'Ошибка проверки. Контрольная сумма не совпала.'
+  } catch(e) {
+    status.textContent=e instanceof DriveError ? e.message : 'Не удалось завершить проверку.'
+  } finally {clearTransfers(name)}
+}
+
+let file,name
+for(const button of buttons) button.onclick=async()=>{
+  for(const item of buttons) item.disabled=true
+  try {
+    if(!file) {
+      result.textContent='Создаём тестовое видео…'
+      const video=await sample()
+      if(!video.size) throw Error()
+      file=video
+      name='Callnote-video-test-'+Date.now()+'.webm'
+      result.textContent=name+' · '+file.size+' байт'
+    }
+    const selected=button.dataset.provider
+    for(const provider of selected?[selected]:['google','dropbox','onedrive']){
+      const item=document.querySelector('[data-provider="'+provider+'"]')
+      if(item.dataset.uploaded) continue
+      await verify(provider,file,name,item)
+    }
+  } catch {result.textContent='Не удалось создать видео. Повторите проверку.'}
+  finally {
+    for(const item of buttons) item.disabled=!!item.dataset.uploaded
+    document.querySelector('#record').disabled=!document.querySelector('[data-provider]:enabled')
   }
 }

@@ -1,14 +1,21 @@
 <!doctype html>
 <html lang="ru">
 <meta charset="utf-8">
-<title>Callnote · Проверка Google Диска</title>
+<title>Callnote · Проверка загрузки</title>
 <link rel="stylesheet" href="style.css">
 <main class="setup">
-  <strong>Проверка Google Диска</strong>
-  <p>Callnote создаст короткое тестовое видео и загрузит его в «Мой диск». Камера, микрофон, вкладки и ваши записи не используются. Тестовый файл останется на Диске.</p>
-  <button id="record">Загрузить тестовое видео</button>
+  <strong>Проверка загрузки</strong>
+  <p>Callnote создаст короткое видео без доступа к камере, микрофону, вкладкам и записям. Копии останутся в выбранных облаках. Для каждого сервиса может потребоваться вход.</p>
+  <button id="record">Проверить все три облака</button>
   <p id="result" role="status"></p>
-  <a hidden target="_blank" rel="noreferrer">Открыть файл на Google Диске</a>
+  <div class="row"><b>Google Диск · Мой диск</b><button data-provider="google">Проверить</button></div>
+  <p id="google" role="status"></p>
+  <a id="open" hidden target="_blank" rel="noreferrer">Открыть файл на Google Диске</a>
+  <div class="row"><b>Dropbox · папка приложения</b><button data-provider="dropbox">Проверить</button></div>
+  <p id="dropbox" role="status"></p>
+  <div class="row"><b>OneDrive · папка приложения</b><button data-provider="onedrive">Проверить</button></div>
+  <p id="onedrive" role="status"></p>
+  <a href="setup.html" target="_blank" rel="noreferrer">Настройки облаков</a>
 </main>
 <script type="module" src="check.js"></script>
 </html>
