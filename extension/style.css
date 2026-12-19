@@ -54,3 +54,5 @@ section{padding:16px 0 12px}
 .setup code,.setup textarea{display:block;color:white;background:#2c2d31;margin:10px 0;padding:12px;border:0;border-radius:8px;overflow-wrap:anywhere;width:100%;box-sizing:border-box}
 #setup{font-size:13px}
 #setup:not([hidden]){display:inline-block;margin:2px 0 12px}
+#saveCloud{background:var(--accent);color:#17181b;border-radius:8px;padding:10px 24px}
+.transfer span{overflow-wrap:anywhere}

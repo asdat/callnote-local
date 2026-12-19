@@ -1,30 +1,56 @@
-import {upload, saved, DriveError, authorizeDrive} from './drive.mjs'
-document.querySelector("#setup").hidden = Boolean(chrome.runtime.getManifest().oauth2?.client_id)
-
+import {DriveError} from './drive.mjs'
+import {names,connect,state,transfer} from './providers.mjs'
+const picker = document.querySelector('#provider')
+const buttons = new WeakMap()
 const jobs = new Map()
 const mode = document.querySelector('#driveMode')
 const hint = document.querySelector('#driveHint')
 const action = document.querySelector('#driveLive')
-const messages = {
-  manual:'Только по кнопке. Локальная копия останется в Chrome.',
-  after:'Каждая новая запись отправится на Диск после остановки.',
-  live:'Каждая новая запись отправляется на Диск с начала звонка.'
+picker.value = localStorage.provider || 'google'
+const provider = () => picker.value
+function explain(){
+  const target=provider()
+  const name=names[target]
+  const apple=target==='icloud'
+  mode.disabled=apple
+  mode.querySelector('[value=live]').disabled=apple || target==='onedrive'
+  hint.textContent = apple ? 'Скачайте файл и загрузите его на iCloud.com. Для автоматической копии выберите папку iCloud Drive в Finder.' :
+    mode.value==='live' ? 'Новые записи будут отправляться в '+name+' с начала звонка.' :
+    mode.value==='after' ? 'Новые записи будут отправляться в '+name+' после остановки.' :
+    'Только по кнопке. Локальная копия останется в Chrome.'
 }
-mode.value = localStorage.driveMode || 'manual'
-hint.textContent = messages[mode.value]
+mode.value = provider()==='icloud' ? 'manual' : localStorage.driveMode || 'manual'
+explain()
+picker.onchange=()=>{
+  localStorage.provider=provider()
+  localStorage.driveMode=mode.value='manual'
+  explain()
+  for (const box of document.querySelectorAll('.transfer[data-name]')) render(box.dataset.name)
+}
 mode.onchange = async () => {
   const value = mode.value
-  mode.disabled = true
+  mode.disabled = picker.disabled = true
+  const record=document.querySelector("#record")
+  const disabled=record.disabled
+  record.disabled=true
   try {
-    if (value !== 'manual') await authorizeDrive(true)
+    if (value !== 'manual') await connect(provider(),true)
     localStorage.driveMode = value
-    hint.textContent = messages[value]
+    explain()
   } catch (e) {
     mode.value = localStorage.driveMode || 'manual'
     hint.textContent = e.message
-  } finally { mode.disabled = false }
+  } finally { mode.disabled = picker.disabled = false; record.disabled=disabled }
 }
-export const driveMode = () => localStorage.driveMode || 'manual'
+export const driveMode = () => mode.value
+export async function prepareTransfer(s){
+  if (s.mode==='manual' || provider()==='google') return
+  try { await connect(provider(),true) }
+  catch {
+    mode.value=localStorage.driveMode=s.mode='manual'
+    hint.textContent='Не удалось подключиться. Запись останется локальной, отправка вручную.'
+  }
+}
 export const busy = name => name ? jobs.has(name) : jobs.size > 0
 const mb = bytes => (bytes/1048576).toFixed(1)+' МБ'
 
@@ -36,11 +62,21 @@ function render(name) {
     const text = box.querySelector('span')
     const remove = box.closest('.file')?.querySelector('.remove')
     if (remove) remove.disabled = Boolean(job)
-    const {id,uri} = saved(name)
+    const target=job?.target || provider()
+    const {id,uri,session_id} = state(target,name)
+    const source=buttons.get(box)
+    if (target==='icloud') {
+      button.hidden=!source?.complete
+      button.textContent='Скачать и открыть iCloud.com'
+      text.textContent='Загрузите скачанный файл на сайте Apple.'
+      continue
+    }
     button.hidden = Boolean(id)
-    button.textContent = job ? 'Пауза' : uri ? 'Продолжить' : 'Загрузить на Google Диск'
-    text.textContent = job?.message || box.dataset.note || ''
-    if (id) {
+    button.textContent = job ? 'Пауза' : (uri||session_id) ? 'Продолжить' :
+      target==='onedrive' && !source.complete ? 'Отправить в OneDrive после остановки' : 'Загрузить на '+names[target]
+    text.textContent = job ? names[target]+' · '+job.message : box.dataset.note || ''
+    if (id && target!=='google') text.textContent='Сохранено в '+names[target]+' · '+name
+    else if (id) {
       const link = document.createElement('a')
       link.href = 'https://drive.google.com/open?id='+encodeURIComponent(id)
       link.target = '_blank'
@@ -55,16 +91,17 @@ function launch(source, interactive) {
   const {name} = source
   if (busy(name)) return
   source.note = ''
-  const job = {controller:new AbortController(), message:'Подключение к Google Диску…'}
+  const target = provider()
+  const job = {target,controller:new AbortController(), message:'Подключение…'}
   jobs.set(name,job)
   render(name)
   const progress = (offset,size,phase) => {
-    job.message = phase === 'retry' ? 'Повторное подключение…' :
+    job.message = phase === 'queued' ? 'В очереди до остановки' : phase === 'retry' ? 'Повторное подключение…' :
       phase === 'buffer' ? 'Передано '+mb(offset)+' · ждём данные' :
       'Передано '+mb(offset)+' из '+mb(size)
     render(name)
   }
-  upload(source,interactive,progress,job.controller.signal).catch(e => {
+  transfer(target,source,interactive,progress,job.controller.signal).catch(e => {
     const message = job.controller.signal.aborted ? 'Передача приостановлена.' :
       e instanceof DriveError ? e.message : 'Ошибка загрузки. Локальная запись сохранена.'
     for (const box of document.querySelectorAll('.transfer')) {
@@ -80,13 +117,17 @@ function launch(source, interactive) {
 function attach(box,source) {
   const button = document.createElement('button')
   button.type = 'button'
+  buttons.set(box,source)
   box.dataset.name = source.name
   box.dataset.note = source.note || ''
   box.replaceChildren(button,document.createElement('span'))
   button.onclick = () => {
     const job = jobs.get(source.name)
     if (job) job.controller.abort()
-    else launch(source,true)
+    else if(provider()==='icloud'){
+      box.closest('.file').querySelector('a[download]').click()
+      chrome.tabs.create({url:'https://www.icloud.com/iclouddrive/'})
+    } else launch(source,true)
   }
 }
 export function attachFile(row,file,note) {

@@ -1,5 +1,5 @@
-import {driveMode,busy,attachFile,liveDrive,endDrive} from './drive-ui.js'
-import {forget} from './drive.mjs'
+import {prepareTransfer,driveMode,busy,attachFile,liveDrive,endDrive} from './drive-ui.js'
+import {clearTransfers} from './providers.mjs'
 import {setup,authorize,saveCopies} from './folders.js'
 const $ = selector => document.querySelector(selector)
 const record = $('#record'), mic = $('#mic'), error = $('#error')
@@ -76,7 +76,7 @@ async function library(last) {
       try {
         player.pause()
         await root.removeEntry(file.name)
-        forget(file.name)
+        clearTransfers(file.name)
         await library()
       } catch { error.textContent = 'Не удалось удалить запись.' }
     }
@@ -159,6 +159,7 @@ async function start() {
   document.querySelectorAll('audio,video').forEach(player => player.pause())
   let message = 'Не удалось включить микрофон. Проверьте разрешения Chrome и macOS.'
   try {
+    await prepareTransfer(s)
     try { await authorize() } catch (e) {
       message = e.message
       throw e

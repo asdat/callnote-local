@@ -28,7 +28,15 @@
   </div>
   <div class="row"><span>Автосохранение</span><button id="local">Выбрать папку</button><button id="localReset" hidden aria-label="Отключить автосохранение">×</button></div>
   <div class="row"><span>Вторая папка</span><button id="cloud">Подключить папку</button><button id="cloudReset" hidden aria-label="Отключить облачную копию">×</button></div>
-  <div class="row"><label for="driveMode">Google Диск</label>
+  <div class="row"><label for="provider">Облако</label>
+    <select id="provider">
+      <option value="google">Google Диск</option>
+      <option value="dropbox">Dropbox</option>
+      <option value="onedrive">OneDrive</option>
+      <option value="icloud">iCloud Drive</option>
+    </select>
+  </div>
+  <div class="row"><label for="driveMode">Загрузка</label>
     <select id="driveMode">
       <option value="manual">Вручную</option>
       <option value="after">После остановки</option>
@@ -37,7 +45,7 @@
   </div>
 </fieldset>
 <p id="driveHint"></p>
-<a id="setup" href="setup.html" target="_blank" hidden>Настроить Google Диск</a>
+<a id="setup" href="setup.html" target="_blank">Настройки облаков</a>
 <p id="hint"></p>
 <p id="info">Получите согласие участников до записи. Микрофон управляется отдельно от кнопки в звонке.</p>
 <button id="record" disabled>Начать запись</button>

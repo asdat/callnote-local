@@ -10,3 +10,19 @@ client.oninput = () => {
   manifest.oauth2 = {client_id:id,scopes:['https://www.googleapis.com/auth/drive.file']}
   link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest,null,2)],{type:'application/json'}))
 }
+
+document.querySelector('#dbRedirect').textContent=chrome.identity.getRedirectURL('dropbox')
+document.querySelector('#msRedirect').textContent=chrome.identity.getRedirectURL('onedrive')
+const providers=['dropbox','onedrive']
+for(const id of providers) document.getElementById(id).value=localStorage.getItem('client:'+id)||''
+document.querySelector('#saveCloud').onclick=()=>{
+  const keys=providers.map(id=>document.getElementById(id).value.trim())
+  const message=document.querySelector('#saved')
+  if((keys[0]&&!/^[a-z0-9]{8,30}$/i.test(keys[0])) ||
+     (keys[1]&&!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(keys[1]))){
+    message.textContent='Проверьте формат публичных ID.'
+    return
+  }
+  providers.forEach((id,i)=>localStorage.setItem('client:'+id,keys[i]))
+  message.textContent='Сохранено. Пустое поле отключает сервис.'
+}

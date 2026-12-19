@@ -1,7 +1,9 @@
 # Privacy and permissions
 
-Callnote Local has no backend, telemetry or external scripts. Direct Google Drive upload is optional. The default manual mode sends no recordings to Google unless you click upload. Independently configured synced directories may still sync.
+Callnote Local has no backend, telemetry or external scripts. Direct cloud upload is optional. The default manual mode sends no recordings to a provider unless you click upload. Independently configured synced directories may still sync.
 
+- **Dropbox and Microsoft** use Chrome Identity web authentication with PKCE. Public client IDs are saved in the Chrome profile. The recorder keeps access tokens in memory. Dropbox requests files.content.write with an App Folder registration. Personal OneDrive requests Files.ReadWrite.AppFolder. If activated, file names and bytes go directly to the selected service via its API and upload hosts. Sensitive upload session identifiers and offsets are stored locally for resumption. Removing the local recording clears its transfer records. Revoke account permissions in the respective provider settings.
+- **iCloud Drive** opens the Apple website and downloads the recording for manual upload. The extension cannot check if you uploaded it. iCloud folders selected separately in Finder can sync automatically.
 - **Google Drive** uses Chrome Identity and the drive.file scope for files created or opened with the app. Chrome manages OAuth tokens. The extension sends the recording name, MIME type and media directly to the Google Drive upload endpoint over HTTPS. Automatic modes apply to future recordings until changed. Returning to manual mode does not cancel an active transfer. Pause it separately.
 - **Resume information** includes the selected mode and a sensitive resumable upload URL in the local browser profile. A successful response replaces the URL with a Drive file ID. Deleting the profile copy clears its transfer record. No additional encryption is applied. The optional connection test sends a synthetic video to Drive only on request. Delete cloud files separately in Drive. Revoke authorization in Google Account settings.
 

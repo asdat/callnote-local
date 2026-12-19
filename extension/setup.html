@@ -1,11 +1,23 @@
 <!doctype html>
 <html lang="ru">
 <meta charset="utf-8">
-<title>Callnote · Google Диск</title>
+<title>Callnote · Настройки облаков</title>
 <link rel="stylesheet" href="style.css">
 <main class="setup">
-  <strong>Подключение Google Диска</strong>
-  <p>Запись на компьютере работает и без Google. Для прямой передачи нужен собственный OAuth-клиент. Это разовая настройка для вашей установки Chrome.</p>
+  <strong>Настройки облаков</strong>
+  <p>Публичные идентификаторы хранятся в этом профиле. Не вводите секреты или токены. После сохранения вернитесь к записи и выберите облако.</p>
+  <label for="dropbox">Dropbox · App key</label>
+  <textarea id="dropbox" rows="1" spellcheck="false"></textarea>
+  <p>В <a href="https://www.dropbox.com/developers/apps" target="_blank" rel="noreferrer">Dropbox App Console</a> выберите App folder и files.content.write. Redirect URI</p>
+  <code id="dbRedirect"></code>
+  <label for="onedrive">OneDrive · Application ID</label>
+  <textarea id="onedrive" rows="1" spellcheck="false"></textarea>
+  <p>В <a href="https://entra.microsoft.com/" target="_blank" rel="noreferrer">Microsoft Entra</a> выберите личные аккаунты, делегированный доступ Files.ReadWrite.AppFolder и платформу SPA. Redirect URI</p>
+  <code id="msRedirect"></code>
+  <button id="saveCloud">Сохранить</button>
+  <p id="saved" role="status"></p>
+  <strong>Google Диск</strong>
+  <p>Запись на компьютере работает и без Google. Встроенный OAuth-клиент доступен тестировщикам. Для своей регистрации следуйте инструкции. Это разовая настройка для вашей установки Chrome.</p>
   <ol>
     <li>В <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noreferrer">Google Cloud</a> выберите проект и включите Google Drive API.</li>
     <li>Настройте Google Auth Platform. Укажите доступ drive.file. Если проект в режиме тестирования, добавьте свой аккаунт в тестовые пользователи.</li>

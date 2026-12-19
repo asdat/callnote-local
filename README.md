@@ -22,16 +22,28 @@ Back up any recordings from the previous Chrome library first. Starting with 0.3
 
 ## Direct Google Drive uploads
 
-This feature is optional and separate from directory exports. There is no bundled OAuth client. Local recording works without setup.
+This feature is optional and separate from directory exports. The included Google OAuth client is in testing and only works for approved test accounts. Others can configure their own client using the steps below. Local recording works without setup.
 
 1. Load the extension from a permanent directory and copy its ID from `chrome://extensions`. The included public key keeps the unpacked ID stable.
 2. In your own [Google Cloud project](https://console.cloud.google.com/), enable the [Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com). Configure Google Auth Platform branding, audience and the `drive.file` scope. If testing externally, add your account as a test user.
 3. [Create a Chrome Extension OAuth client](https://console.cloud.google.com/auth/clients) for that exact extension ID. Use only its public client ID. Never supply a client secret or access token.
-4. Click **Настроить Google Диск** in the recorder and enter the public client ID to download a configured manifest. Replace manifest.json in the loaded directory. Alternatively, from the repository run `node configure-drive.mjs YOUR_CLIENT_ID.apps.googleusercontent.com`. This updates the manifest in `extension/`. For a separate unpacked ZIP installation, copy the updated manifest to the directory you actually loaded. Reload the extension in Chrome and sign in to the intended Chrome profile.
+4. Click **Настройки облаков** in the recorder and enter the public client ID to download a configured manifest. Replace manifest.json in the loaded directory. Alternatively, from the repository run `node configure-drive.mjs YOUR_CLIENT_ID.apps.googleusercontent.com`. This updates the manifest in `extension/`. For a separate unpacked ZIP installation, copy the updated manifest to the directory you actually loaded. Reload the extension in Chrome and sign in to the intended Chrome profile.
 
 Choose **Google Диск**. **Вручную** is the default. Click **Загрузить на Google Диск** during recording to include everything since the start or click the button under a saved recording. **После остановки** uploads new files after capture finishes. **Во время записи** starts sending as soon as enough data is buffered. Automatic modes require authorization when selected and persist until changed. Clicking the live button overrides the timing for just that recording.
 
 The destination is the root of My Drive. Each transfer sends one WebM in requests up to 8 MiB. Live requests use multiples of 256 KiB and hold back a tail until Stop. Short recordings may only transfer at Stop. Use **Пауза** to suspend further transfers. Sent data cannot be recalled. Keep the recorder window open until the Drive link appears. A failed transfer leaves the local copy intact. After reopening, use **Продолжить** under the recording to check the server offset and resume. If the session expired, check My Drive before starting over. Removing the local copy also removes the resume information.
+
+## Other cloud destinations (experimental)
+
+Select **Облако** in the recorder. Changing providers resets future uploads to manual. A running upload keeps its original destination. Only one transfer per recording can run at a time. Folder exports are independent.
+
+| Provider | Setup | Transfer |
+| --- | --- | --- |
+| Dropbox | Register an App Folder app with files.content.write and enter its public app key | Manual, after stop or during capture via sequential upload sessions |
+| Personal OneDrive | Register a Microsoft personal account SPA with delegated Files.ReadWrite.AppFolder and enter the public application ID | Manual or after stop. A click during capture queues the file until its length is known. |
+| iCloud Drive | No OAuth client needed | Download and open iCloud.com, then upload the saved file yourself. Alternatively pick an iCloud Drive directory in Finder for synced exports. |
+
+Dropbox and Microsoft registrations are not bundled. **Настройки облаков** displays the exact redirect URLs for both registrations. Use only public identifiers. OAuth uses authorization code with PKCE. The recorder keeps access tokens in memory and may ask you to sign in again after closing the window or when a token expires. Resume transfers with the same account. Real provider logins and end-to-end uploads are pending verification.
 
 ## Verify your Drive connection
 
@@ -47,4 +59,4 @@ See [Privacy](PRIVACY.md) for permissions and data handling.
 
 ## Smoke test
 
-Install Playwright for Node and Chrome for Testing, with ffmpeg and ffprobe on PATH. Run `node smoke.cjs` from this directory. Set CHROME to the executable if needed. The test uses an ephemeral profile, a synthetic microphone, an intercepted test page playing a quiet 523 Hz tone and Chrome's tab capture test allowlist in place of a toolbar gesture. It checks audio, mute, both video resolutions, export, persistence, deletion and stopping on tab close. Two test directories in the temporary profile substitute for the OS picker. Drive authorization and HTTP responses are simulated for all three modes and mid-call upload. The test compares received bytes with real captures, including an interrupted request. Run `node --test drive.test.mjs` for range and recovery tests. No personal cloud account is used.
+Install Playwright for Node and Chrome for Testing, with ffmpeg and ffprobe on PATH. Run `node smoke.cjs` from this directory. Set CHROME to the executable if needed. The test uses an ephemeral profile, a synthetic microphone, an intercepted test page playing a quiet 523 Hz tone and Chrome's tab capture test allowlist in place of a toolbar gesture. It checks audio, mute, both video resolutions, export, persistence, deletion and stopping on tab close. Two test directories in the temporary profile substitute for the OS picker. Drive authorization and HTTP responses are simulated for all three modes and mid-call upload. The test compares received bytes with real captures, including an interrupted request. Run `node --test drive.test.mjs providers.test.mjs` for range and recovery tests. No personal cloud account is used.
