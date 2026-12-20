@@ -1,5 +1,6 @@
+import {t} from './locale.mjs'
 const keys = ['local','cloud']
-const labels = {local:'Основная папка',cloud:'Вторая папка'}
+const labels = {local:t('Основная папка'),cloud:t('Вторая папка')}
 const folders = {}
 const access = {mode:'readwrite'}
 const element = id => document.getElementById(id)
@@ -18,12 +19,12 @@ function remember(key,handle) {
 
 function render() {
   for (const key of keys) {
-    element(key).textContent = folders[key]?.name || (key === 'local' ? 'Выбрать папку' : 'Подключить папку')
+    element(key).textContent = folders[key]?.name || (key === 'local' ? t('Выбрать папку') : t('Подключить папку'))
     element(key+'Reset').hidden = !folders[key]
   }
   element('hint').textContent = [
-    folders.local ? '' : 'Для автосохранения выберите ~/Movies/Callnote.',
-    folders.cloud ? 'Экспорт в папки работает независимо от Google Диска.' :
+    folders.local ? '' : t('Для автосохранения выберите ~/Movies/Callnote.'),
+    folders.cloud ? t('Экспорт в папки работает независимо от Google Диска.') :
       ''
   ].join(' ').trim()
 }
@@ -37,7 +38,7 @@ async function change(key,reset) {
     })
     const other = folders[key === 'local' ? 'cloud' : 'local']
     if (handle && other && await handle.isSameEntry(other)) {
-      element('error').textContent = 'Для второй копии выберите другую папку.'
+      element('error').textContent = t('Для второй копии выберите другую папку.')
       return
     }
     await remember(key,handle)
@@ -45,7 +46,7 @@ async function change(key,reset) {
     element('error').textContent = ''
     render()
   } catch (e) {
-    if (e.name !== 'AbortError') element('error').textContent = 'Нет доступа к папке. Выберите другую папку с правом записи.'
+    if (e.name !== 'AbortError') element('error').textContent = t('Нет доступа к папке. Выберите другую папку с правом записи.')
   } finally {
     panel.disabled = element('record').disabled = false
   }
@@ -78,7 +79,7 @@ export async function authorize() {
     try {
       if (await dir.requestPermission(access) === 'granted') continue
     } catch {}
-    throw Error(labels[key]+' «'+dir.name+'» недоступна. Выберите её заново или отключите кнопкой ×.')
+    throw Error(labels[key]+' «'+dir.name+t('» недоступна. Выберите её заново или отключите кнопкой ×.'))
   }
 }
 
@@ -93,10 +94,10 @@ export async function saveCopies(file) {
       if ((await handle.getFile()).size) throw Error('Name collision')
       await file.stream().pipeTo(await handle.createWritable())
       if ((await handle.getFile()).size !== file.size) throw Error('Size mismatch')
-      messages.push(label+' — сохранено.')
+      messages.push(label+t(' — сохранено.'))
     } catch {
-      messages.push(label+' — ошибка. Скачайте копию из Chrome.')
+      messages.push(label+t(' — ошибка. Скачайте копию из Chrome.'))
     }
   }
-  return messages.join('\n') || 'Локальная копия сохранена в Chrome.'
+  return messages.join('\n') || t('Локальная копия сохранена в Chrome.')
 }

@@ -4,7 +4,7 @@ Record a Chrome tab with audio and an optional microphone. Choose audio only, 72
 
 [Download the extension ZIP](https://github.com/asdat/callnote-local/releases/latest/download/Callnote-Local.zip) · [MIT license](LICENSE)
 
-The interface is currently in Russian. Extract the release ZIP before installing. If you cloned the repository, use the `extension` subdirectory instead.
+The interface supports English, Russian, Ukrainian and Polish. The language selector in the recorder applies to newly opened settings and check pages. Extract the release ZIP before installing. If you cloned the repository, use the `extension` subdirectory instead.
 
 ## Upgrade from 0.2.0
 
@@ -19,6 +19,15 @@ Back up any recordings from the previous Chrome library first. Starting with 0.3
 5. Turn on **Микрофон** before starting to include your voice. Allow microphone access if prompted. Headphones are recommended. The default microphone is independent of the call's mute button. A mic enabled at start can be muted during recording. Otherwise, restart to add it.
 6. Click **Начать запись** and check the meters. Keep the recorder window open. Stop manually when the call ends. Leaving a meeting in a single-page app may leave capture running. Wait for the save results before closing. If Chrome asks for folder access again, grant it or reselect the folder.
 7. Expand **Копии в Chrome** to play, download or delete profile copies. If export fails, use **Скачать**. Deleting a profile copy does not delete exported files or cloud copies.
+
+## Recording controls in 0.3.0
+
+- Choose a 3, 5 or 10 second countdown and an optional stop after 5 to 120 minutes of recorded time. Both are off initially. Cancel the countdown to skip capture.
+- In the recorder window, use Alt+P to pause or resume and Alt+S to stop and save (Option on macOS). Pausing capture leaves the streams open and the call audible. Pause uploads separately if necessary.
+- Enable the mic before starting. Mute it in the recorder to reveal push to talk. Hold the button, or hold Space when that button has focus. Releasing it mutes the recording mic again.
+- During video recording, preview the selected tab or download a frame as a local PNG. Snapshots are separate from recording uploads.
+
+See the [comparison](store/comparison.md) and [store checklist](store/submission.md) for the scope of the unlisted candidate.
 
 ## Direct Google Drive uploads
 

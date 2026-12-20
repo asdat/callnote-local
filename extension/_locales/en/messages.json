@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "Record tab audio or video with an optional microphone. Save locally or upload to your chosen cloud."
+  },
+  "action": {
+    "message": "Callnote · Record a tab"
+  }
+}

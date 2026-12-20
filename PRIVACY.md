@@ -13,3 +13,13 @@ Callnote Local has no backend, telemetry or external scripts. Direct cloud uploa
 - **Microphone** access is requested through Chrome when enabled. The microphone is mixed into the recording independently of the meeting app.
 - **Storage** includes recordings in the extension's local browser profile, the last recording mode in localStorage and selected directory handles in IndexedDB. No additional encryption is applied. Folder permissions may be revoked in browser settings.
 - **Exports** are additional copies. A synced or shared folder can make recordings available to its provider or other users. This applies to either destination and to manual downloads. Use an unsynced private directory for local-only exports. Manage deletion, backups, sharing and trash separately at each destination.
+
+## Recording controls and retention
+
+Updated 20 December 2026. This policy applies to Callnote Local by ASDAT. Record only with the participants' consent. Visible messages, shared screens and voices can include personal communications. The preview uses the same tab stream as the recording. Pausing stops adding media to the recording. The tab and microphone streams remain open until Stop. Previously recorded bytes may continue uploading. PNG snapshots are downloaded locally on request. The extension stores the selected language locally.
+
+Profile recordings remain until removed, uninstalled or cleared by the browser. Download important files before uninstalling. Closing the recorder clears in-memory access tokens held by the page. Chrome may cache Google authorization separately. Clear extension storage to erase saved settings and pending transfer information. Cloud providers retain uploaded files under their own terms until managed there.
+
+Callnote Local does not sell personal data or use it for advertising, credit decisions or unrelated purposes. Callnote Local's use and transfer of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including its Limited Use requirements. Transfers are limited to features you choose. No developer server receives your recordings.
+
+For privacy questions, [contact the maintainers](https://github.com/asdat/callnote-local/issues). Issues are public. Never post recordings, tokens or access links.

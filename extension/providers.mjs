@@ -1,3 +1,4 @@
+import {t} from './locale.mjs'
 import {DriveError,authorizeDrive,upload,saved,forget} from './drive.mjs'
 
 const microsoft='https://login.microsoftonline.com/consumers/oauth2/v2.0/'
@@ -9,7 +10,7 @@ const providers={
 }
 export const defaultClientId=provider=>providers[provider]?.clientId ?? ''
 export const publicClientId=provider=>localStorage.getItem('client:'+provider) ?? defaultClientId(provider)
-export const names={google:'Google Диск',onedrive:'OneDrive',dropbox:'Dropbox',icloud:'iCloud Drive'}
+export const names={google:t('Google Диск'),onedrive:'OneDrive',dropbox:'Dropbox',icloud:'iCloud Drive'}
 const key=(provider,name)=>'transfer:'+provider+':'+name
 export const state=(provider,name)=>provider==='google'?saved(name):JSON.parse(localStorage.getItem(key(provider,name))||'{}')
 export function clearTransfers(name){
@@ -24,10 +25,10 @@ export async function connect(provider,interactive){
   if(provider==='google') return authorizeDrive(interactive)
   const config=providers[provider]
   const client_id=publicClientId(provider)
-  if(!config || !client_id) throw new DriveError('Откройте настройки облаков и укажите публичный ID для '+names[provider]+'.')
+  if(!config || !client_id) throw new DriveError(t('Откройте настройки облаков и укажите публичный ID для ')+names[provider]+'.')
   const cached=tokens.get(provider)
   if(cached?.client_id===client_id && cached.until>Date.now()) return cached.token
-  if(!interactive) throw new DriveError('Нужен вход в '+names[provider]+'. Нажмите кнопку загрузки.')
+  if(!interactive) throw new DriveError(t('Нужен вход в ')+names[provider]+t('. Нажмите кнопку загрузки.'))
   const redirect_uri=chrome.identity.getRedirectURL(provider)
   const nonce=random(), verifier=random()
   const challenge=encode(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)))
@@ -43,14 +44,14 @@ export async function connect(provider,interactive){
     if(!result.ok || !data.access_token) throw Error()
     tokens.set(provider,{client_id,token:data.access_token,until:Date.now()+1000*(Number(data.expires_in||3600)-90)})
     return data.access_token
-  }catch{throw new DriveError('Вход в '+names[provider]+' не завершён. Проверьте ID и адрес перенаправления.')}
+  }catch{throw new DriveError(t('Вход в ')+names[provider]+t(' не завершён. Проверьте ID и адрес перенаправления.'))}
 }
 
 export function checkedUploadUrl(value){
   const u=new URL(value)
   if(u.protocol!=='https:' || u.port || u.username || u.password ||
      !/\.((up\.)?1drv\.com|onedrive\.com)$/.test(u.hostname))
-    throw new DriveError('Неизвестный адрес загрузки OneDrive.')
+    throw new DriveError(t('Неизвестный адрес загрузки OneDrive.'))
   return u.href
 }
 
@@ -68,11 +69,11 @@ export async function transfer(provider,source,interactive,report,signal){
     if(r.status===401) tokens.delete(provider)
     if(r.status===404 || r.status===410){
       localStorage.removeItem(key(provider,name))
-      throw new DriveError('Сеанс истёк. Проверьте облако перед новой загрузкой.')
+      throw new DriveError(t('Сеанс истёк. Проверьте облако перед новой загрузкой.'))
     }
     if(r.status===429 || r.status>=500) throw Error('Retry')
     if(!r.ok && !(provider==='dropbox' && r.status===409))
-      throw new DriveError(names[provider]+' — ошибка '+r.status+'. Проверьте доступ и свободное место.')
+      throw new DriveError(names[provider]+t(' — ошибка ')+r.status+t('. Проверьте доступ и свободное место.'))
     return r
   }
   async function db(action,args,data){
@@ -85,7 +86,7 @@ export async function transfer(provider,source,interactive,report,signal){
       const offset=reason.incorrect_offset?.correct_offset
       if(Number.isSafeInteger(offset) && offset>=0 && offset<=source.size && offset!==session.offset) return {offset}
       if(['not_found','closed'].includes(reason['.tag'])) localStorage.removeItem(key(provider,name))
-      throw new DriveError('Dropbox не подтвердил запись. Проверьте папку приложения.')
+      throw new DriveError(t('Dropbox не подтвердил запись. Проверьте папку приложения.'))
     }
     return action==='append_v2'?{}:r.json()
   }
@@ -94,7 +95,7 @@ export async function transfer(provider,source,interactive,report,signal){
   while(true){
     signal.throwIfAborted()
     const {size,complete}=source
-    if(complete && !size) throw new DriveError('Пустой файл.')
+    if(complete && !size) throw new DriveError(t('Пустой файл.'))
     if(!complete && (ms || size-(session.offset||0)<=262144)){
       report(session.offset||0,size,ms?'queued':'buffer')
       await wait(400)
@@ -110,7 +111,7 @@ export async function transfer(provider,source,interactive,report,signal){
       }
       if(!ms && !session.session_id){
         const init=await db('start',{close:false},new Uint8Array())
-        if(!init.session_id) throw new DriveError('Не удалось начать загрузку Dropbox.')
+        if(!init.session_id) throw new DriveError(t('Не удалось начать загрузку Dropbox.'))
         session.session_id=init.session_id
         session.offset=0
         store()
@@ -122,10 +123,10 @@ export async function transfer(provider,source,interactive,report,signal){
       }
       const offset=session.offset
       if(!Number.isSafeInteger(offset)||offset<0||offset>size || (ms && offset===size))
-        throw new DriveError('Проверьте размер записи в облаке.')
+        throw new DriveError(t('Проверьте размер записи в облаке.'))
       const end=Math.min(size-(complete?0:1),offset+(ms?5:8)*1024*1024)
       const body=await source.read(offset,end)
-      if((body.size??body.byteLength)!==end-offset) throw new DriveError('Ошибка чтения файла.')
+      if((body.size??body.byteLength)!==end-offset) throw new DriveError(t('Ошибка чтения файла.'))
       report(offset,size,'sending')
       let file
       if(ms){
@@ -133,7 +134,7 @@ export async function transfer(provider,source,interactive,report,signal){
         const info=await response.json()
         if(response.status===202){
           const next=Number(info.nextExpectedRanges[0].split('-')[0])
-          if(next<=offset || next>end) throw new DriveError('OneDrive вернул неверный размер.')
+          if(next<=offset || next>end) throw new DriveError(t('OneDrive вернул неверный размер.'))
           session.offset=next
         }else file=info
       }else{
@@ -145,7 +146,7 @@ export async function transfer(provider,source,interactive,report,signal){
         else session.offset=result.offset??end
       }
       if(file){
-        if(!file.id || Number(file.size)!==size) throw new DriveError('Не удалось подтвердить размер файла.')
+        if(!file.id || Number(file.size)!==size) throw new DriveError(t('Не удалось подтвердить размер файла.'))
         source.checksum=ms ? file.file?.hashes?.sha1Hash : file.content_hash
         localStorage.setItem(key(provider,name),JSON.stringify({id:file.id}))
         return file.id
@@ -155,7 +156,7 @@ export async function transfer(provider,source,interactive,report,signal){
     }catch(e){
       signal.throwIfAborted()
       if(e instanceof DriveError) throw e
-      if(++failures>4) throw new DriveError('Связь прервана. Нажмите кнопку загрузки для повтора.')
+      if(++failures>4) throw new DriveError(t('Связь прервана. Нажмите кнопку загрузки для повтора.'))
       probe=ms && !!session.uri
       report(session.offset||0,size,'retry')
       await wait(500*2**failures)

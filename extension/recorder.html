@@ -10,6 +10,7 @@
     <path d="M3 11v4m5-9v14m5-18v22m5-16v10m5-7v4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
   </svg>
   <strong>Callnote</strong>
+  <select id="lang" aria-label="Язык"><option value="en">EN</option><option value="ru">RU</option><option value="uk">UA</option><option value="pl">PL</option></select>
   <span id="status" role="status">Готово к записи</span>
 </header>
 <section>
@@ -25,6 +26,11 @@
       <option value="720">Видео + звук · 720p</option>
       <option value="1080">Видео + звук · 1080p</option>
     </select>
+  </div>
+  <div class="row"><label for="delay">Отсчёт</label>
+    <select id="delay"><option value="0">Выкл.</option><option value="3">3 s</option><option value="5">5 s</option><option value="10">10 s</option></select>
+    <label for="limit">Автостоп</label>
+    <select id="limit"><option value="0">Выкл.</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option></select>
   </div>
   <div class="row"><span>Автосохранение</span><button id="local">Выбрать папку</button><button id="localReset" hidden aria-label="Отключить автосохранение">×</button></div>
   <div class="row"><span>Вторая папка</span><button id="cloud">Подключить папку</button><button id="cloudReset" hidden aria-label="Отключить облачную копию">×</button></div>
@@ -48,6 +54,12 @@
 <a id="setup" href="setup.html" target="_blank">Настройки облаков</a>
 <p id="hint"></p>
 <p id="info">Получите согласие участников до записи. Микрофон управляется отдельно от кнопки в звонке.</p>
+<div id="preview" hidden></div>
+<div id="controls" hidden>
+  <button id="pause" aria-keyshortcuts="Alt+P">Пауза</button>
+  <button id="snapshot">Снимок PNG</button>
+  <button id="talk" aria-keyshortcuts="Space" hidden>Удерживайте пробел для речи</button>
+</div>
 <button id="record" disabled>Начать запись</button>
 <div id="driveLive" class="transfer" hidden></div>
 <p id="result" role="status"></p>

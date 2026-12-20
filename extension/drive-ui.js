@@ -1,3 +1,4 @@
+import {t} from './locale.mjs'
 import {DriveError} from './drive.mjs'
 import {names,connect,state,transfer} from './providers.mjs'
 const picker = document.querySelector('#provider')
@@ -14,10 +15,10 @@ function explain(){
   const apple=target==='icloud'
   mode.disabled=apple
   mode.querySelector('[value=live]').disabled=apple || target==='onedrive'
-  hint.textContent = apple ? 'Скачайте файл и загрузите его на iCloud.com. Для автоматической копии выберите папку iCloud Drive в Finder.' :
-    mode.value==='live' ? 'Новые записи будут отправляться в '+name+' с начала звонка.' :
-    mode.value==='after' ? 'Новые записи будут отправляться в '+name+' после остановки.' :
-    'Только по кнопке. Локальная копия останется в Chrome.'
+  hint.textContent = apple ? t('Скачайте файл и загрузите его на iCloud.com. Для автоматической копии выберите папку iCloud Drive в Finder.') :
+    mode.value==='live' ? t('Новые записи будут отправляться в ')+name+t(' с начала звонка.') :
+    mode.value==='after' ? t('Новые записи будут отправляться в ')+name+t(' после остановки.') :
+    t('Только по кнопке. Локальная копия останется в Chrome.')
 }
 mode.value = provider()==='icloud' ? 'manual' : localStorage.driveMode || 'manual'
 explain()
@@ -48,11 +49,11 @@ export async function prepareTransfer(s){
   try { await connect(provider(),true) }
   catch {
     mode.value=localStorage.driveMode=s.mode='manual'
-    hint.textContent='Не удалось подключиться. Запись останется локальной, отправка вручную.'
+    hint.textContent=t('Не удалось подключиться. Запись останется локальной, отправка вручную.')
   }
 }
 export const busy = name => name ? jobs.has(name) : jobs.size > 0
-const mb = bytes => (bytes/1048576).toFixed(1)+' МБ'
+const mb = bytes => (bytes/1048576).toFixed(1)+t(' МБ')
 
 function render(name) {
   const job = jobs.get(name)
@@ -67,21 +68,21 @@ function render(name) {
     const source=buttons.get(box)
     if (target==='icloud') {
       button.hidden=!source?.complete
-      button.textContent='Скачать и открыть iCloud.com'
-      text.textContent='Загрузите скачанный файл на сайте Apple.'
+      button.textContent=t('Скачать и открыть iCloud.com')
+      text.textContent=t('Загрузите скачанный файл на сайте Apple.')
       continue
     }
     button.hidden = Boolean(id)
-    button.textContent = job ? 'Пауза' : (uri||session_id) ? 'Продолжить' :
-      target==='onedrive' && !source.complete ? 'Отправить в OneDrive после остановки' : 'Загрузить на '+names[target]
+    button.textContent = job ? t('Пауза') : (uri||session_id) ? t('Продолжить') :
+      target==='onedrive' && !source.complete ? t('Отправить в OneDrive после остановки') : t('Загрузить на ')+names[target]
     text.textContent = job ? names[target]+' · '+job.message : box.dataset.note || ''
-    if (id && target!=='google') text.textContent='Сохранено в '+names[target]+' · '+name
+    if (id && target!=='google') text.textContent=t('Сохранено в ')+names[target]+' · '+name
     else if (id) {
       const link = document.createElement('a')
       link.href = 'https://drive.google.com/open?id='+encodeURIComponent(id)
       link.target = '_blank'
       link.rel = 'noopener noreferrer'
-      link.textContent = 'Открыть на Google Диске ↗'
+      link.textContent = t('Открыть на Google Диске ↗')
       text.replaceChildren(link)
     }
   }
@@ -92,18 +93,18 @@ function launch(source, interactive) {
   if (busy(name)) return
   source.note = ''
   const target = provider()
-  const job = {target,controller:new AbortController(), message:'Подключение…'}
+  const job = {target,controller:new AbortController(), message:t('Подключение…')}
   jobs.set(name,job)
   render(name)
   const progress = (offset,size,phase) => {
-    job.message = phase === 'queued' ? 'В очереди до остановки' : phase === 'retry' ? 'Повторное подключение…' :
-      phase === 'buffer' ? 'Передано '+mb(offset)+' · ждём данные' :
-      'Передано '+mb(offset)+' из '+mb(size)
+    job.message = phase === 'queued' ? t('В очереди до остановки') : phase === 'retry' ? t('Повторное подключение…') :
+      phase === 'buffer' ? t('Передано ')+mb(offset)+t(' · ждём данные') :
+      t('Передано ')+mb(offset)+t(' из ')+mb(size)
     render(name)
   }
   transfer(target,source,interactive,progress,job.controller.signal).catch(e => {
-    const message = job.controller.signal.aborted ? 'Передача приостановлена.' :
-      e instanceof DriveError ? e.message : 'Ошибка загрузки. Локальная запись сохранена.'
+    const message = job.controller.signal.aborted ? t('Передача приостановлена.') :
+      e instanceof DriveError ? e.message : t('Ошибка загрузки. Локальная запись сохранена.')
     for (const box of document.querySelectorAll('.transfer')) {
       if (box.dataset.name === name) box.dataset.note = message
     }

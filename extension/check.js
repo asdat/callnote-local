@@ -1,3 +1,4 @@
+import {t} from './locale.mjs'
 import {DriveError} from './drive.mjs'
 
 import {transfer,clearTransfers,connect} from './providers.mjs'
@@ -58,11 +59,11 @@ async function verify(provider,file,name,item) {
   const status=document.getElementById(provider)
   if(provider==='google') link.hidden=true
   try {
-    status.textContent='Подключение…'
+    status.textContent=t('Подключение…')
     await connect(provider,true)
     const source={name,size:file.size,complete:false,read:(a,b)=>file.slice(a,b)}
     const id=await transfer(provider,source,false,(offset,size,phase)=>{
-      status.textContent=phase==='retry'?'Повторная попытка…':'Передано '+offset+' из '+size+' байт'
+      status.textContent=phase==='retry'?t('Повторная попытка…'):t('Передано ')+offset+t(' из ')+size+t(' байт')
       if(phase==='buffer'||phase==='queued') source.complete=true
     },new AbortController().signal)
     if(provider==='google') {
@@ -70,16 +71,16 @@ async function verify(provider,file,name,item) {
       link.hidden=false
     }
     item.dataset.uploaded='true'
-    item.textContent='Загружено'
+    item.textContent=t('Загружено')
     if(!source.checksum) {
-      status.textContent='Файл загружен. Сервис не вернул контрольную сумму для сравнения.'
+      status.textContent=t('Файл загружен. Сервис не вернул контрольную сумму для сравнения.')
       return
     }
     const expected=await checksum(provider,file)
     status.textContent=source.checksum.toLowerCase()===expected ?
-      'Файл загружен. Контрольная сумма совпала.' : 'Ошибка проверки. Контрольная сумма не совпала.'
+      t('Файл загружен. Контрольная сумма совпала.') : t('Ошибка проверки. Контрольная сумма не совпала.')
   } catch(e) {
-    status.textContent=e instanceof DriveError ? e.message : 'Не удалось завершить проверку.'
+    status.textContent=e instanceof DriveError ? e.message : t('Не удалось завершить проверку.')
   } finally {clearTransfers(name)}
 }
 
@@ -88,12 +89,12 @@ for(const button of buttons) button.onclick=async()=>{
   for(const item of buttons) item.disabled=true
   try {
     if(!file) {
-      result.textContent='Создаём тестовое видео…'
+      result.textContent=t('Создаём тестовое видео…')
       const video=await sample()
       if(!video.size) throw Error()
       file=video
       name='Callnote-video-test-'+Date.now()+'.webm'
-      result.textContent=name+' · '+file.size+' байт'
+      result.textContent=name+' · '+file.size+t(' байт')
     }
     const selected=button.dataset.provider
     for(const provider of selected?[selected]:['google','dropbox','onedrive']){
@@ -101,7 +102,7 @@ for(const button of buttons) button.onclick=async()=>{
       if(item.dataset.uploaded) continue
       await verify(provider,file,name,item)
     }
-  } catch {result.textContent='Не удалось создать видео. Повторите проверку.'}
+  } catch {result.textContent=t('Не удалось создать видео. Повторите проверку.')}
   finally {
     for(const item of buttons) item.disabled=!!item.dataset.uploaded
     document.querySelector('#record').disabled=!document.querySelector('[data-provider]:enabled')

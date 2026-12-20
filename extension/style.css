@@ -56,3 +56,11 @@ section{padding:16px 0 12px}
 #setup:not([hidden]){display:inline-block;margin:2px 0 12px}
 #saveCloud{background:var(--accent);color:#17181b;border-radius:8px;padding:10px 24px}
 .transfer span{overflow-wrap:anywhere}
+#controls:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#controls button{flex:auto;border:1px solid #554441;border-radius:10px;padding:9px;color:var(--accent);font-size:14px}
+#controls .speaking{background:#ff7865;color:#17181b}
+#preview video{border-radius:12px;max-height:160px}
+#lang{font-size:12px;color:#ddd}
+#status{text-align:right}
+.live fieldset,.live #setup:not([hidden]){display:none}
+@media(max-width:425px){fieldset .row{gap:6px;font-size:13px}fieldset select{font-size:13px}}

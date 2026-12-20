@@ -1,3 +1,4 @@
+import {t} from './locale.mjs'
 import {publicClientId,defaultClientId} from './providers.mjs'
 
 document.querySelector('#extensionId').textContent = chrome.runtime.id
@@ -21,7 +22,7 @@ for(const id of providers){
   field.value=publicClientId(id)
   document.getElementById('reset-'+id).onclick=()=>{
     field.value=defaultClientId(id)
-    document.querySelector('#saved').textContent='Чтобы применить изменения, нажмите «Сохранить».'
+    document.querySelector('#saved').textContent=t('Чтобы применить изменения, нажмите «Сохранить».')
   }
 }
 document.querySelector('#saveCloud').onclick=()=>{
@@ -29,9 +30,9 @@ document.querySelector('#saveCloud').onclick=()=>{
   const message=document.querySelector('#saved')
   if((keys[0]&&!/^[a-z0-9]{8,30}$/i.test(keys[0])) ||
      (keys[1]&&!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(keys[1]))){
-    message.textContent='Проверьте формат публичных ID.'
+    message.textContent=t('Проверьте формат публичных ID.')
     return
   }
   providers.forEach((id,i)=>localStorage.setItem('client:'+id,keys[i]))
-  message.textContent='Сохранено. Пустое поле отключает сервис.'
+  message.textContent=t('Сохранено. Пустое поле отключает сервис.')
 }

@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "Nagrywaj dźwięk lub obraz karty z opcjonalnym mikrofonem. Zapisuj lokalnie lub prześlij do wybranej chmury."
+  },
+  "action": {
+    "message": "Callnote · Nagraj kartę"
+  }
+}
