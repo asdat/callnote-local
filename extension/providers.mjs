@@ -50,7 +50,7 @@ export async function connect(provider,interactive){
 export function checkedUploadUrl(value){
   const u=new URL(value)
   if(u.protocol!=='https:' || u.port || u.username || u.password ||
-     !/\.((up\.)?1drv\.com|onedrive\.com)$/.test(u.hostname))
+     (u.hostname!=='my.microsoftpersonalcontent.com' && !/\.(1drv\.com|onedrive\.com)$/.test(u.hostname)))
     throw new DriveError(t('Неизвестный адрес загрузки OneDrive.'))
   return u.href
 }

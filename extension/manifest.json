@@ -22,7 +22,7 @@
     "service_worker": "worker.js"
   },
   "content_security_policy": {
-    "extension_pages": "default-src 'self'; connect-src https://www.googleapis.com/upload/drive/v3/files https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.onedrive.com https://api.dropboxapi.com https://content.dropboxapi.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    "extension_pages": "default-src 'self'; connect-src https://www.googleapis.com/upload/drive/v3/files https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.onedrive.com https://my.microsoftpersonalcontent.com https://api.dropboxapi.com https://content.dropboxapi.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
   },
   "host_permissions": [
     "https://www.googleapis.com/*",
@@ -30,6 +30,7 @@
     "https://graph.microsoft.com/*",
     "https://*.1drv.com/*",
     "https://*.onedrive.com/*",
+    "https://my.microsoftpersonalcontent.com/*",
     "https://api.dropboxapi.com/*",
     "https://content.dropboxapi.com/*"
   ],

@@ -71,7 +71,7 @@ Uzyskaj zgodę wszystkich uczestników. Nagranie obejmuje obraz i dźwięk karty
 | identity | Request optional Google Drive authorization and launch provider sign-in with PKCE. |
 | www.googleapis.com | Upload user-selected recordings to Google Drive via resumable sessions with drive.file. |
 | login.microsoftonline.com, graph.microsoft.com | Exchange the Microsoft authorization code and create a personal OneDrive app-folder upload session. |
-| *.1drv.com, *.onedrive.com | Send file chunks to the HTTPS upload URL returned by Microsoft Graph. |
+| *.1drv.com, *.onedrive.com, my.microsoftpersonalcontent.com | Send file chunks to the HTTPS upload URL returned by Microsoft Graph. |
 | api.dropboxapi.com, content.dropboxapi.com | Exchange the Dropbox code and send upload session chunks to the application folder. |
 
 All executable code ships in the extension. No remote code, analytics or developer backend. Review the [privacy fields](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy) against the current form. Disclose website content and personal communications in recordings, authentication information for optional cloud access, and any identifying information included in uploaded content. The active host is displayed locally. No browsing history is compiled. The publisher must verify the declarations before certification.

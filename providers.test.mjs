@@ -52,6 +52,14 @@ test('OneDrive waits for exact size and sends no bearer to upload host',async()=
   assert.equal(state('onedrive',src.name).id,'ms')
   assert.throws(()=>checkedUploadUrl('https://test.up.1drv.com.example.net/'))
 })
+test('OneDrive personal upload host must match exactly over HTTPS',()=>{
+  const host='my.microsoftpersonalcontent.com'
+  const url='https://'+host+'/upload?session=test'
+  assert.equal(checkedUploadUrl(url),url)
+  for(const other of ['http://'+host,'https://'+host+'.example.org','https://sub.'+host,
+    'https://'+host+':8080','https://user@'+host,'https://'+host+'@example.org'])
+    assert.throws(()=>checkedUploadUrl(other))
+})
 test('reject mismatched authorization state',async()=>{
   store.set('client:onedrive','other')
   chrome.identity.launchWebAuthFlow=async()=> 'https://test.chromiumapp.org/onedrive?code=test&state=wrong'
