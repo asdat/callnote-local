@@ -10,7 +10,8 @@ const id = require('node:crypto').createHash('sha256').update(ext).digest('hex')
    args:['--disable-extensions-except='+ext,'--load-extension='+ext,'--allowlisted-extension-id='+id,'--use-fake-device-for-media-stream','--auto-accept-camera-and-microphone-capture','--autoplay-policy=no-user-gesture-required']
  })
  try {
-  context.setDefaultTimeout(6000)
+  // Slower machines (CI, containers) can raise this with SMOKE_TIMEOUT_MS.
+  context.setDefaultTimeout(Number(process.env.SMOKE_TIMEOUT_MS) || 6000)
   const tab = context.pages()[0]
   await tab.route('https://call.test/**',r=>r.fulfill({contentType:'text/html',body:'<title>Call</title>'}))
   await tab.goto('https://call.test/')
